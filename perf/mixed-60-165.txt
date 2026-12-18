@@ -1,0 +1,45 @@
+█ THRESHOLDS
+
+    dropped_iterations
+    ✓ 'count==0' count=0
+
+    http_reqs
+    ✓ 'rate>=150' rate=157.172571/s
+
+    invalid_responses
+    ✓ 'count==0' count=0
+
+    sse_complete_ms
+    ✓ 'p(95)<1200' p(95)=589.9ms
+
+    tool_ms
+    ✓ 'p(95)<800' p(95)=299.5ms
+
+    valid_responses
+    ✓ 'count>=9900' count=9901
+
+
+  █ TOTAL RESULTS
+
+    CUSTOM
+    invalid_responses..............: 0      0/s
+    sse_complete_ms................: avg=248.25ms min=154.67ms med=173.23ms max=1.99s    p(90)=460.7ms  p(95)=589.9ms
+    tool_ms........................: avg=56.37ms  min=3.11ms   med=10.57ms  max=1.74s    p(90)=179.8ms  p(95)=299.5ms
+    valid_responses................: 9901   157.172571/s
+
+    HTTP
+    http_req_duration..............: avg=152.3ms  min=3.11ms   med=160.52ms max=1.99s    p(90)=342.85ms p(95)=490.81ms
+      { expected_response:true }...: avg=152.3ms  min=3.11ms   med=160.52ms max=1.99s    p(90)=342.85ms p(95)=490.81ms
+    http_req_failed................: 0.00%  0 out of 9901
+    http_reqs......................: 9901   157.172571/s
+
+    EXECUTION
+    dropped_iterations.............: 0      0/s
+    iteration_duration.............: avg=145.44ms min=3.33ms   med=160.9ms  max=955.87ms p(90)=331.7ms  p(95)=459.78ms
+    iterations.....................: 9901   157.172571/s
+    vus............................: 15     min=14        max=84
+    vus_max........................: 180    min=180       max=180
+
+    NETWORK
+    data_received..................: 11 MB  172 kB/s
+    data_sent......................: 4.6 MB 74 kB/s

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="424" viewBox="0 0 1120 424" role="img" aria-labelledby="title desc">
+<title id="title">AKKI AI • Authenticated API benchmark</title>
+<desc id="desc">At 165 arrivals per second the API completed 157.17 requests per second. Tool p95 was 299.5 milliseconds and simulated stream p95 was 589.9 milliseconds.</desc>
+<rect width="1120" height="424" rx="20" fill="#101e2b"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#f4f9ff">
+<text x="46" y="54" fill="#64e4c3" font-size="17" font-weight="700" letter-spacing="3">AKKI AI   /   PERFORMANCE STUDY</text>
+<text x="1074" y="54" fill="#adc2d4" font-size="17" text-anchor="end">k6   ·   60 seconds   ·   2 vCPU   ·   4 GiB</text>
+<path d="M46 80H1074 M420 110V330 M46 354H1074" fill="none" stroke="#344659"/>
+<text x="42" y="194" font-size="91" font-weight="700" letter-spacing="-4">157.17</text>
+<text x="48" y="232" font-size="23">completed requests / sec</text>
+<text x="48" y="285" font-size="19" fill="#64e4c3">9,901 valid responses</text>
+<text x="48" y="315" font-size="18" fill="#adc2d4">0 failures   ·   0 dropped arrivals</text>
+<g font-size="19">
+<text x="464" y="131">SHA-256 tool</text><text x="1074" y="131" text-anchor="end" fill="#64e4c3">299.5 ms p95</text>
+<text x="464" y="250">SSE completion · simulated model</text><text x="1074" y="250" text-anchor="end" fill="#92bcff">589.9 ms p95</text>
+</g>
+<g fill="#253b4f"><rect x="464" y="151" width="600" height="18" rx="5"/><rect x="464" y="270" width="600" height="18" rx="5"/></g>
+<rect x="464" y="151" width="149.75" height="18" rx="5" fill="#64e4c3"/>
+<rect x="464" y="270" width="294.95" height="18" rx="5" fill="#92bcff"/>
+<path d="M864 144V177 M1064 263V296" stroke="#fff" stroke-width="3"/>
+<g font-size="16" fill="#adc2d4"><text x="864" y="198" text-anchor="middle">800 ms target</text><text x="1064" y="317" text-anchor="end">1,200 ms target</text></g>
+<text x="46" y="396" font-size="18" fill="#cad8e6">165 arrivals / sec   ·   50% hashing   ·   50% streaming   ·   JWT and PostgreSQL checks on each request</text>
+</g></svg>

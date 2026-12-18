@@ -1,0 +1,53 @@
+name: akki-showcase
+services:
+  akki-perf-db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+    tmpfs:
+      - /var/lib/postgresql/data
+  akki-perf-api:
+    build: .
+    image: akki-showcase-perf
+    cpus: 2
+    mem_limit: 4g
+    memswap_limit: 4g
+    environment:
+      DATABASE_URL: postgresql://postgres@akki-perf-db/postgres
+    depends_on:
+      akki-perf-db:
+        condition: service_healthy
+    volumes:
+      - fixture:/load
+    command:
+      - sh
+      - -ec
+      - |
+        export JWT_SECRET=$$(python -c 'import secrets; print(secrets.token_hex(32))')
+        (umask 077 && echo "$$JWT_SECRET" > /tmp/fixture-key)
+        python fixture.py
+        cp /tmp/tokens.json /load/tokens.json
+        cp /app/load.js /load/load.js
+        exec uvicorn fixture:app --host 0.0.0.0 --port 5000 --workers 2 --lifespan off --no-access-log
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/openapi.json')"]
+      interval: 3s
+      retries: 30
+  k6:
+    image: grafana/k6@sha256:3d8e5c7f1d53ec59408c2ffbd9943602a0985ffcbd4a2430ec00f3ffca89796e
+    profiles: [load]
+    volumes:
+      - fixture:/load:ro
+    environment:
+      RATE: "165"
+      SECONDS_RUN: "60"
+    command: ["run", "--no-usage-report", "--quiet", "/load/load.js"]
+volumes:
+  fixture:
+networks:
+  default:
+    internal: true

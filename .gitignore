@@ -4,3 +4,22 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+# Local configuration, generated output and private working files
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+.next/
+__pycache__/
+.venv/
+.pytest_cache/
+*.sqlite3
+*.db
+*.zip
+.worktrees/
+.agents/memory/
+attached_assets/
+server_log.txt
+structure.txt
+perf/tokens.json

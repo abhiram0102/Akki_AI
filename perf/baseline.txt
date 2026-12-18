@@ -1,0 +1,24 @@
+█ TOTAL RESULTS
+
+    CUSTOM
+    invalid_responses..............: 425    6.636695/s
+    sse_complete_ms................: avg=1.77s min=219.41ms med=1.56s max=6.42s p(90)=3.73s p(95)=4.2s
+    tool_ms........................: avg=1.45s min=17.14ms  med=1.29s max=6.34s p(90)=3.41s p(95)=3.86s
+    valid_responses................: 5382   84.043988/s
+
+    HTTP
+    http_req_duration..............: avg=1.88s min=17.14ms  med=1.53s max=6.46s p(90)=4.69s p(95)=5s
+      { expected_response:true }...: avg=1.61s min=17.14ms  med=1.45s max=6.42s p(90)=3.56s p(95)=4.08s
+    http_req_failed................: 7.31%  425 out of 5807
+    http_reqs......................: 5807   90.680684/s
+
+    EXECUTION
+    dropped_iterations.............: 3193   49.861103/s
+    iteration_duration.............: avg=1.8s  min=17.46ms  med=1.5s  max=5.03s p(90)=4.27s p(95)=5s
+    iterations.....................: 5807   90.680684/s
+    vus............................: 23     min=23          max=180
+    vus_max........................: 180    min=95          max=180
+
+    NETWORK
+    data_received..................: 5.9 MB 93 kB/s
+    data_sent......................: 2.7 MB 43 kB/s
