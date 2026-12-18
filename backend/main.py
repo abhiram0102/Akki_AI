@@ -30,7 +30,8 @@ from backend.models import User, Session, Message, Document, Memory, ToolRun, Fi
 from backend.auth import hash_password, verify_password, create_access_token, get_current_user, security, revoke_token, decode_token
 from fastapi.security import HTTPAuthorizationCredentials
 from backend.services.ai_service import ai_service, AIQuotaError, PromptInjectionError, AGENT_PERSONAS
-from backend.services.langgraph_agent_service import process_message
+from backend.services.langgraph_agent_service import process_message, get_agent_status
+from backend.services.agent_tools import AGENTS
 
 from backend.services.tutor_service import tutor_service
 from backend.services.report_service import generate_pdf_report, generate_docx_report
@@ -501,7 +502,7 @@ async def get_stats(
     ) or 0
 
     # Agents are always all 7 (they're code, not processes)
-    agents_online = 7
+    agents_online = len(AGENTS)
 
     return {
         "totalConversations": total_sessions,
@@ -806,6 +807,8 @@ async def chat_message(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    if body.agent is not None and body.agent not in AGENTS:
+        raise HTTPException(422, "Unknown workflow agent")
     session_id = body.sessionId
     await require_session_owner(db, session_id, current_user.id)
 
@@ -815,7 +818,7 @@ async def chat_message(
             owner_id=current_user.id,
             title=f"Chat Session - {datetime.now().strftime('%Y-%m-%d %H:%M')}",
             mode="chat",
-            context={"workspace": "chat"},
+            context={"workspace": "chat", "requested_agent": body.agent},
         )
         db.add(new_session)
         await db.commit()
@@ -839,7 +842,7 @@ async def chat_message(
             session_id=session_id,
             user_id=current_user.id,
             voice_input=body.voiceInput,
-            context={"emotionalTone": body.emotionalTone, "workspace": "chat"},
+            context={"emotionalTone": body.emotionalTone, "workspace": "chat", "requested_agent": body.agent},
         )
     except PromptInjectionError as e:
         agent_response = {
@@ -888,9 +891,6 @@ async def chat_message(
         "sessionId": session_id,
         "agentPlan": agent_response.get("plan"),
         "agent": agent_response.get("agent", "planner"),
-        # When the agent paused to run an active/attacking tool, the chat
-        # message response carries this so the client can prompt for approval
-        # and then call /api/protected/chat/resume.
         "status": agent_response.get("status"),
         "pendingApproval": agent_response.get("pendingApproval"),
     }
@@ -1921,7 +1921,7 @@ async def execute_workflow(request: Request, workflow_id: str, body: WorkflowExe
                 }
                 context["step_results"].append(step_result)
                 context["previous_output"] = agent_response.get("content", "")
-                yield f"data: {json.dumps({'type': 'step_done', 'stepId': step.id, 'result': str(agent_response.get('content', ''))[:500]})}\n\n"
+                yield f"data: {json.dumps({'type': 'step_done', 'stepId': step.id, 'agent': step_result['agent'], 'toolCalls': step_result['toolCalls'], 'result': str(agent_response.get('content', ''))[:500]})}\n\n"
             except Exception as e:
                 step_result = {
                     "step_id": step.id,
@@ -2863,18 +2863,8 @@ async def get_findings(
 
 @app.get("/api/agents")
 async def get_agents():
-    """Return all registered specialist agents and their status."""
-    return [
-        {
-            "id": agent_id,
-            "name": info["name"],
-            "role": info["role"],
-            "color": info["color"],
-            "status": "active",
-            "description": info["system"][:200] + "...",
-        }
-        for agent_id, info in AGENT_PERSONAS.items()
-    ]
+    """The workflow roles and allowed tools. Streaming personas are separate."""
+    return await get_agent_status()
 
 
 # ── Streaming Chat ─────────────────────────────────────────────────────────────

@@ -16,6 +16,7 @@ class LoginRequest(BaseModel):
 
 
 class ChatMessageRequest(BaseModel):
+    agent: Optional[str] = None
     content: str
     sessionId: Optional[str] = None
     voiceInput: bool = False

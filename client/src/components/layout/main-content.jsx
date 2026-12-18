@@ -50,7 +50,7 @@ const WORKSPACE_META = {
     title: "Agent Network",
     icon: "fas fa-robot",
     color: "text-blue-400",
-    tagline: "7 specialist AI agents with live tool execution",
+    tagline: "Workflow roles, permissions and tool activity",
   },
 };
 export default function MainContent({

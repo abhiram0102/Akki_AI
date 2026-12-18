@@ -597,6 +597,13 @@ export default function WorkflowEditor({ workflowId = null }) {
                   <i className="fas fa-user-graduate text-indigo-400" />
                   <span>Tutor</span>
                 </button>
+                <button
+                  onClick={() => addAgentNode("sigma")}
+                  className="w-full text-left px-3 py-2 bg-black/50 border border-white/10 rounded-lg text-gray-300 hover:bg-white/5 hover:text-white transition-colors flex items-center gap-2"
+                >
+                  <i className="fas fa-calculator text-indigo-400" />
+                  <span>Sigma</span>
+                </button>
               </div>
             </div>
           </div>

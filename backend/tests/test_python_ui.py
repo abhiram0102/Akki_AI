@@ -81,7 +81,8 @@ async def test_knowledge_loop_binds_owner(monkeypatch):
 
     replies = iter(['{"tool":"knowledge_base","args":{"query":"rain"}}', "Water."])
 
-    async def complete(messages, agent):
+    async def complete(messages, agent, system_prompt):
+        assert "knowledge_base" in system_prompt
         return next(replies)
 
     retrieve = AsyncMock(return_value="Water.")
@@ -97,3 +98,50 @@ async def test_knowledge_loop_binds_owner(monkeypatch):
     )
     retrieve.assert_awaited_once_with(query="rain", owner_id="owner", top_k=4)
     assert result["messages"][-1].content == "Water."
+
+
+def test_agent_directory_and_real_chat_dispatch(client, monkeypatch):
+    from backend.services.agent_tools import AGENTS
+    from backend.services import langgraph_agent_service as graph
+
+    directory = client.get("/api/agents").json()
+    assert {a["id"]: a["capabilities"] for a in directory} == {
+        role: list(profile.tools) for role, profile in AGENTS.items()
+    }
+    session = SimpleNamespace(add=lambda _: None, commit=AsyncMock(), refresh=AsyncMock())
+    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id="owner")
+    app.dependency_overrides[get_db] = lambda: session
+    complete = AsyncMock(side_effect=[
+        '{"tool":"calculate","args":{"op":"multiply","a":12,"b":45}}',
+        "540 minutes",
+    ])
+    monkeypatch.setattr(graph.ai_service, "chat_completion", complete)
+    url = "/api/protected/chat/message"
+    assert client.post(url, json={"content":"hello","agent":"unknown"}).status_code == 422
+    session.commit.assert_not_awaited()
+    answer = client.post(url, json={"content":"12 times 45", "agent":"sigma"}).json()["assistantMessage"]
+    assert answer["agent"] == "sigma"
+    assert answer["toolCalls"][0]["tool"] == "calculate"
+    assert answer["toolCalls"][0]["status"] == "success"
+    assert "540" in complete.await_args.kwargs["messages"][-1]["content"]
+    assert answer["metadata"]["ragUsed"] is False
+
+
+def test_document_use_is_reported(client, monkeypatch):
+    from backend.services import langgraph_agent_service as graph
+
+    session = SimpleNamespace(add=lambda _: None, commit=AsyncMock(), refresh=AsyncMock())
+    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id="owner")
+    app.dependency_overrides[get_db] = lambda: session
+    complete = AsyncMock(side_effect=[
+        '{"tool":"knowledge_base","args":{"query":"dates","owner_id":"other"}}',
+        "Monday",
+    ])
+    lookup = AsyncMock(return_value="Monday")
+    monkeypatch.setattr(graph.ai_service, "chat_completion", complete)
+    monkeypatch.setattr(graph.rag_service, "retrieve_context", lookup)
+    answer = client.post("/api/protected/chat/message", json={
+        "content":"When?", "agent":"researcher"
+    }).json()["assistantMessage"]
+    lookup.assert_awaited_once_with(query="dates", owner_id="owner", top_k=4)
+    assert answer["metadata"]["ragUsed"] is True

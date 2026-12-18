@@ -316,9 +316,10 @@ class AIService:
         temp = self._get_temp(agent, temperature)
 
         processed = await _maybe_summarise(messages, agent)
-        contents = _build_contents(processed, sys_prompt)
+        contents = _build_contents(processed, "" if system_prompt else sys_prompt)
 
         config = types.GenerateContentConfig(
+            system_instruction=system_prompt or None,
             temperature=temp,
             response_mime_type="application/json" if json_mode else "text/plain",
             max_output_tokens=8192,

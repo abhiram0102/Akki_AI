@@ -2,14 +2,40 @@
 
 [Back to AKKI](../README.md) · [Python agent graph](../backend/services/langgraph_agent_service.py)
 
-## What AKKI agents can access
+## Choose a workflow role
 
-Chat and saved workflows use the same Python graph. A model can request a document lookup. The server checks the authenticated identity, current role and remaining call budget.
+Open **Agents** at `/agents`, select a role and choose **Use example** or enter a task. **Run task** starts a new authenticated session. The activity list shows the tool, outcome and elapsed time, including when no tool ran. A role is a set of model instructions and permissions. AKKI uses a single model loop per step.
 
-| Surface | Can do | Limits |
-|---|---|---|
-| Chat and saved workflow steps | Search the signed-in user's documents | Only `knowledge_base` is in the Python graph. The dispatcher checks the role, caller and five-call budget. |
-| Direct API tool | Compute SHA-256 for up to 65,536 characters | Database role must be analyst or admin. The model cannot invoke this endpoint as a graph tool. Other direct tools remain disabled. |
+| Workflow role | My documents | Arithmetic | Text statistics | JSON structure |
+|---|:---:|:---:|:---:|:---:|
+| Planner | ✓ | ✓ | | |
+| Defender | ✓ | | | ✓ |
+| Analyst | ✓ | ✓ | | ✓ |
+| Researcher | ✓ | | ✓ | |
+| Creator | ✓ | | ✓ | |
+| Tutor | ✓ | ✓ | | |
+| Coding assistant | ✓ | | ✓ | ✓ |
+| Sigma | ✓ | ✓ | | |
+
+[The permission registry](../backend/services/agent_tools.py) drives the model prompt, dispatcher and `GET /api/agents`. A saved step uses its registered role. An unrecognized legacy step falls back to keyword routing. Explicit unknown roles sent to the chat API return HTTP 422. Each turn or step permits at most five tool attempts.
+
+- **knowledge_base** retrieves up to four passages using the signed-in user's ID. Empty retrieval is recorded separately. Only a nonempty result sets `ragUsed`.
+- **calculate** supports addition, subtraction, multiplication and division of two bounded decimals. No expressions or code are evaluated.
+- **text_stats** counts characters, whitespace-separated words and lines.
+- **json_summary** reports the top-level type, size and up to 24 field names and types. Both text tools accept at most 16,000 characters.
+
+Tool activity omits raw arguments. Chat text is still stored and the model receives tool observations. Do not paste secrets. Model access requires a configured provider. Graph checkpoints are process-local.
+
+## Which requests run tools?
+
+| Surface | Behavior |
+|---|---|
+| `POST /api/protected/chat/message` | Runs the graph. The optional `agent` field chooses a registered role. |
+| Saved workflows | Run the graph once per step, passing the prior response forward. |
+| `POST /api/chat/stream` | Uses a separate persona path. Normal chat can prefetch memory and documents. Talk mode skips that retrieval. Neither invokes the workflow dispatcher. |
+| `POST /api/tools/execute` | Direct SHA-256 hashing for authenticated analysts and admins. This endpoint is outside the model's tool list. |
+
+The seven streaming personas are NEXUS, GHOST, PHANTOM, SENTINEL, DISSECT, MENTOR and ARCHIVE. Their names do not grant execution permissions. None of the graph tools can browse the web, run shell commands or execute submitted code.
 
 ## Example workflow
 
@@ -20,8 +46,10 @@ flowchart TD
     U[Authenticated request] --> A[Check workflow and session ownership]
     A --> B[Choose registered role or route by message]
     B --> C[Reason about the next step]
-    C --> D{Allowed document call within budget?}
-    D -->|Yes| E[Retrieve with server-provided owner]
+    C --> D{Allowed tool within budget?}
+    D -->|Document lookup| E[Retrieve with server-provided owner]
+    D -->|Local operation| L[Validate arguments and calculate]
+    L --> C
     E --> C
     D -->|No| F[End turn without another tool call]
     F --> G{More workflow steps?}
