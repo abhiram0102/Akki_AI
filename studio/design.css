@@ -1,0 +1,108 @@
+body:has(#root) {background:#080d17;color:#e4eaf5;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+#root main{min-width:0;background:radial-gradient(ellipse at top left,#152139,transparent 55%);gap:12px}
+#root main.repo{grid-template-rows:auto minmax(335px,1fr) clamp(125px,19vh,210px)}
+#root main.repo.folded{grid-template-rows:auto minmax(335px,1fr) 54px}
+#root .folded .runDock>pre{display:none}
+#root main>header{flex-wrap:wrap;gap:8px}
+#root .repoHead{display:block;padding-top:0}
+.projectBar,.fileBar,.wordmark,.fileBar label,.chatTop,.compose>div,.compose label{display:flex;align-items:center;gap:8px}
+.projectBar,.fileBar{flex-wrap:wrap;padding:10px 0}
+.projectBar{border-bottom:1px solid #26334b}
+.fileBar{padding-bottom:0}
+.wordmark{font-size:17px;letter-spacing:-.5px;font-weight:720;margin-right:10px}
+.wordmark svg,.runDock nav>svg,#root .repo>section nav>svg{color:#64e6cd}
+.spacer{flex:1}
+#root .projectBar input{background:transparent;border-color:transparent;border-left:1px solid #33435b;border-radius:0;font-weight:600;min-width:120px}
+#root .fileBar label{font-size:12px;color:#bac9e0;cursor:pointer}
+#root .fileBar input{flex:none;width:14px;accent-color:#49d4bc}
+#root .fileBar select{max-width:185px}
+#root main>section>article,#root .runDock{border-color:#28364e;background:#101a2b;box-shadow:0 4px 20px #0002}
+#root main>section>article>nav,#root .runDock>nav{background:#121e31;letter-spacing:0;gap:6px}
+#root main>section>article>nav>button:not(.primary),#root .fileBar button,#root .projectBar button:not(.askAI){background:transparent;border:1px solid transparent;color:#c3d1e7;font-weight:500;border-radius:7px}
+#root main>section>article>nav>button.tab,#root main>section>article>nav>button:hover,#root .fileBar button:hover,#root .projectBar button:hover{color:#79f5d7;background:#183c41;border-color:#285656}
+#root button{transition:background .13s,color .13s,border-color .13s}
+#root :is(button,input,select,textarea):focus-visible{outline:2px solid #7be7d3;outline-offset:1px}
+#root .repo .code .cm-editor,#root .repo .code .cm-gutters{background:#0c1422}
+#root .repo .code .cm-activeLine{background:#1c3047}
+#root .react-flow__controls button{background:#17253a;fill:#b4c8df;border-color:#324763;color:#d4e3ff}
+#root .react-flow__controls button:hover{background:#2a425f}
+#root .dependencyMap .react-flow__node{border-radius:9px;background:linear-gradient(150deg,#1b314d,#14243a);box-shadow:0 4px 12px #070d1c66}
+#root .dependencyMap .react-flow__node.active{border-color:#59e5c7}
+#root button.askAI{background:#65e3cb;color:#082623;border:0;padding:9px 15px;font-weight:700;gap:7px;box-shadow:0 2px 10px #4de3c31a}
+#root button.askAI:hover{background:#a0f6e6}
+#root .chatDock{position:fixed;z-index:90;inset:10px 10px 10px auto;width:min(410px,calc(100vw - 20px));display:flex;flex-direction:column;gap:0;white-space:normal;letter-spacing:0;font:14px/1.55 "Segoe UI",system-ui,sans-serif;background:#101a2b;color:#e9f0fc;border:1px solid #364d65;border-radius:17px;box-shadow:-20px 0 65px #02081599;overflow:hidden}
+@media(min-width:1360px){#root main:not([style*="display: none"]):has(>header .chatDock){margin-right:418px}#root .traceView:has(.chatDock){right:418px}}
+.chatTop{padding:15px 16px 6px;font-size:17px}
+.chatTop>svg,.chatMark{color:#62e8ce}
+.chatTop strong{margin-right:auto}
+#root .chatTop button,#root .answer button{border:0;background:transparent;color:#abc0d7;font-size:12px}
+#root .chatTop button:hover,#root .answer button:hover{color:#72f3d7;background:#203149}
+.provider{padding:0 18px 14px;color:#9eafc6;border-bottom:1px solid #25354a;font-size:12px;overflow-wrap:anywhere}
+.chatFeed{flex:1;overflow:auto;padding:18px;min-height:0;overscroll-behavior:contain}
+.welcome{padding:5vh 3px 0}
+.chatMark{display:grid;place-items:center;background:#17413f;border:1px solid #28635b;border-radius:13px;width:46px;height:46px}
+.welcome h2{font-size:23px;line-height:1.25;letter-spacing:-.5px;margin:18px 0 8px}
+.welcome p,.chatFeed p{color:#adbed5;margin:0 0 18px}
+#root .welcome button{display:block;text-align:left;margin-bottom:8px;white-space:normal;padding:12px;width:100%;font-size:13px;border-radius:10px}
+.turn{margin:0 0 17px;white-space:pre-wrap;overflow-wrap:anywhere}
+.turn small{display:block;color:#70dfcd;font-weight:600;margin-bottom:6px}
+.turn.You{padding:12px;border-radius:13px 13px 3px 13px;background:#213551;margin-left:28px}
+.turn.You small{color:#bbcfe8}
+.turn code{background:#1d3148;color:#a8f3dc;padding:2px 4px;border-radius:4px}
+#root .chatDock pre{display:block;padding:11px;border-radius:8px;margin:6px 0;white-space:pre-wrap;max-height:320px;overflow:auto}
+#root .compose{margin:12px;padding:12px;background:#0b1321;border:1px solid #344760;border-radius:12px}
+#root .compose label{font-size:12px;color:#adcaeb;overflow-wrap:anywhere;cursor:pointer}
+#root .compose input{flex:none;accent-color:#66e6cc}
+.compose summary{cursor:pointer;font-size:11px;color:#9ab0cc;margin:5px}
+#root .compose details pre{max-height:130px}
+#root .compose textarea{display:block;width:100%;height:82px;margin:8px 0;padding:6px;border:none;background:transparent;font-size:14px}
+.compose>div{font-size:11px;color:#9caeca;justify-content:space-between}
+.compose button{font-size:13px}
+.chatFeed p[role=alert]{color:#ffba93}
+@media(max-width:900px){#root .repo>section{display:flex;flex-direction:column}#root main.repo{height:auto;grid-template-rows:auto auto auto}#root .repo>section>article{height:60vh;min-height:390px}#root .projectBar .spacer,#root .fileBar .spacer{display:none}#root .projectBar input{max-width:170px}#root .runDock{min-height:155px}#root .folded .runDock{min-height:52px;height:52px}}
+@media(max-width:540px){#root .wordmark{width:100%}#root .repoHead button{padding:7px;font-size:12px}#root .projectBar .askAI{order:-1}#root .projectBar .wordmark{order:-2;width:auto;margin-right:auto}}
+
+.projectPath{display:flex;align-items:center;gap:8px;padding:9px 14px;background:#0c1525;color:#75e2cc;border-bottom:1px solid #25354b}
+.projectPath strong,.projectPath span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.projectPath strong{max-width:45%}
+.scanPath{padding:5px;color:#b5cee6;overflow-wrap:anywhere}
+.tree progress{accent-color:#64e6cd;width:100%}
+#root .repo .mapInfo{overflow-wrap:anywhere;flex-shrink:0;max-height:74px;overflow:auto}
+.chatNav,.historyList>div{display:flex;align-items:center;gap:6px;padding:8px 12px;border-bottom:1px solid #26394c}
+#root .chatNav button{flex:1;justify-content:center;background:transparent;border:0;color:#b4c8df}
+#root .chatNav button[aria-pressed=true]{color:#73f5d8;background:#173b42}
+#root .historyList button{white-space:normal;text-align:left;overflow-wrap:anywhere;display:block;height:auto;padding:8px}
+#root .historyList button:first-child{flex:1;min-width:0}
+.historyList small{display:block;color:#9db6cb;margin-top:6px}
+.studioGuide summary{padding:12px 0;color:#75e6d2;cursor:pointer}
+.studioGuide details{border-bottom:1px solid #26394c}
+.chatDock .welcome{padding-top:0}
+#root .studioGuide input,#root .studioGuide select{display:block;width:100%;max-width:100%;margin:10px 0;padding:9px}
+.studioGuide summary small{display:block;font-size:11px;color:#a3bdd6;margin-left:17px}
+#root .studioGuide details>div{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:12px}
+#root .studioGuide button{font-size:12px;white-space:normal;height:auto}
+#root .guideSpot{outline:3px solid #ffcf63!important;outline-offset:2px;box-shadow:0 0 0 7px #ffcf6340!important}
+.studioSteps{padding:10px;margin-top:10px;border-left:3px solid #65ebcc;background:#102336;color:#deecff;font-size:13px;text-align:left}
+#root .liveCoach{display:block;position:fixed;z-index:10000;inset:auto 14px 14px auto;width:min(365px,calc(100vw - 28px));height:auto;max-height:38vh;overflow:auto;background:#102239;color:#eaf5ff;border:1px solid #60ddc9;border-radius:14px;padding:12px 15px;font:14px/1.45 system-ui;box-shadow:0 8px 34px #0009}
+#root .liveCoach.above{top:14px;bottom:auto}
+.liveCoach>div{display:flex;justify-content:space-between;align-items:center;gap:8px;overflow-wrap:anywhere}
+.liveCoach strong{color:#70efda}
+.liveCoach small{color:#b0c7df}
+.liveCoach [role=status]:not(:empty){margin:10px 0}
+#root .liveTarget{outline:3px solid #ffce63!important;outline-offset:2px;box-shadow:0 0 0 7px #ffce633d!important}
+.liveTarget .react-flow__edge-path{stroke:#ffce63!important;stroke-width:5!important}
+#root .unified .modeSwitch{display:flex;gap:3px;border:1px solid #30455e;border-radius:10px;background:#0b1423;padding:3px}
+#root .unified .modeSwitch button[aria-pressed=true]{background:#66ead1;color:#0a1c29;font-weight:650}
+#root .unified .modeSwitch button{padding:6px 11px}
+.unified a{color:#bdd2e5;padding:6px;text-decoration:none}
+.unified small{font-size:11px;color:#9ac8bd}
+#root .unified>input{max-width:190px;min-width:110px}
+#root .workspaceActions button.primary{background:#66ead1;color:#081724}
+#root .workspaceActions select{max-width:200px}
+#root .workspaceActions .primary{margin-left:auto}
+@media(max-width:900px){#root main:not(.repo){height:auto;grid-template-rows:auto auto auto}#root main:not(.repo)>section{display:flex;flex-direction:column}#root main:not(.repo)>section>article{height:60vh;min-height:390px}#root main:not(.repo)>.bottom>article{height:250px;min-height:200px}}
+#root .quickJump{background:#101d30;padding:14px;border-radius:15px;width:min(400px,92vw);max-height:82vh;overflow:auto;box-shadow:0 14px 70px #02081388}
+#root .quickJump input,#root .quickJump button{width:100%;max-width:none;justify-content:flex-start;gap:14px;padding:10px}
+#root .quickJump button small{min-width:84px;text-align:left}
+#root .quickJump button:focus,#root .quickJump button:hover{background:#1e454b}
+.unified kbd{color:#8ba4bd;font-size:11px}

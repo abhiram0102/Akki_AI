@@ -1,0 +1,12 @@
+.env
+.env.*
+.git
+**/node_modules
+**/__pycache__
+**/.pytest_cache
+*.db
+**/*.sqlite3
+*.zip
+perf
+dist
+.venv

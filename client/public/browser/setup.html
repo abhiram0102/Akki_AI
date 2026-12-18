@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pair Gemma · AKKI</title>
+<style>
+body{background:#070d17;color:#e4eef8;max-width:34rem;margin:9vh auto;padding:1rem;font:16px/1.6 system-ui}
+a,output,code{color:#75e4f7}input,button{border:1px solid #31445c;border-radius:9px;padding:12px;font:inherit;background:#102034;color:inherit}
+input,output{display:block;width:100%;box-sizing:border-box;margin:1rem 0}button{cursor:pointer}button:first-of-type{background:#63e3f2;color:#032132}
+</style>
+<a href="/">← AKKI chat</a>
+<h1>Pair Gemma</h1>
+<p>Open the tokens page on your own JupyterHub and restrict access to your server.</p>
+<code>access:servers!server=YOUR_USERNAME/</code>
+<p>This grants access to your entire Jupyter server, including files and kernels. AKKI stores the token encrypted in local Docker storage. Revoke it in JupyterHub to end access.</p>
+<label>JupyterHub token<input type="password" autocomplete="off" id="secret"></label>
+<button id="pair">Verify and connect</button> <button id="remove">Forget locally</button>
+<output id="notice"></output>
+<script>
+const el=id=>document.getElementById(id)
+async function request(method){
+  const result=el('notice')
+  result.textContent='Checking connection…'
+  try{
+    const body=method==='POST'?el('secret').value.trim():undefined
+    el('secret').value=''
+    const response=await fetch('/api/protected/gemma/host/'+(method==='GET'?'status':'connect'),{
+      method,body,headers:{Authorization:'Bearer '+localStorage.getItem('auth_token')}
+    })
+    const info=await response.json()
+    if(!response.ok)throw Error(response.status===401?'Sign in to AKKI first.':info.detail||'Connection failed')
+    result.textContent=info.model?'Verified '+info.model+' · patch '+info.patch+'. Reload AKKI chat to use Gemma.':'No saved connection.'
+  }catch(e){result.textContent=e.message}
+}
+el('pair').onclick=()=>request('POST')
+el('remove').onclick=()=>request('DELETE')
+request('GET')
+</script>

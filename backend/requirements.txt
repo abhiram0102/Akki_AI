@@ -1,0 +1,66 @@
+# ── Core ──────────────────────────────────────────────────────────────────
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+python-multipart>=0.0.9
+httpx>=0.27.0
+
+# ── Database ──────────────────────────────────────────────────────────────
+sqlalchemy[asyncio]>=2.0.30
+asyncpg>=0.29.0
+alembic>=1.13.0
+
+# ── Auth ──────────────────────────────────────────────────────────────────
+python-jose[cryptography]>=3.3.0
+bcrypt>=4.1.0
+
+# ── AI ────────────────────────────────────────────────────────────────────
+google-genai>=1.0.0
+openai>=1.0.0
+bandit>=1.7.0
+
+# ── LangGraph / LangChain (agent orchestration) ───────────────────────────────
+langchain-core>=0.3.0
+langchain>=0.3.0
+langgraph>=0.2.0
+
+# ── PDF Processing ────────────────────────────────────────────────────────
+PyMuPDF>=1.24.0
+
+# ── Rate Limiting ─────────────────────────────────────────────────────────
+slowapi>=0.1.9
+
+# ── Observability (optional) ──────────────────────────────────────────────
+langfuse>=2.0.0
+boto3>=1.35,<2
+opentelemetry-api>=1.25,<2
+
+# ── Report Generation ────────────────────────────────────────────────────
+reportlab>=4.1.0
+python-docx>=1.1.0
+
+# ── Utilities ─────────────────────────────────────────────────────────────
+pydantic>=2.7.0
+pydantic[email]
+numpy>=1.26.0
+python-dotenv>=1.0.0
+
+# ── Brain Engine ──────────────────────────────────────────────────────────
+neo4j>=5.24.0
+
+# The meaning layer (brain_meaning.py). Declared in pyproject.toml since it was
+# built, but the Docker images install from THIS file, so it has never once run
+# in production: every answer logged "Could not compute senses for '<x>': No
+# module named 'chromadb'" and fell back to a single sense per word. That is
+# why asking what causes inflation returned cosmological inflation's edges
+# (universe, thermodynamic equilibrium) mixed into the economic sense.
+chromadb>=0.5.0
+spacy>=3.7.0
+feedparser>=6.0.11
+beautifulsoup4>=4.12.0
+sse-starlette>=2.1.0
+
+# ── Agent approval-gate checkpointer (LangGraph Phase 2) ───────────────────
+# Persistent checkpointer so an agent's approval interrupt survives across
+# the app's multiple workers and restarts (falls back to in-memory if absent).
+langgraph-checkpoint-postgres>=2.0.0
+psycopg[binary]>=3.1

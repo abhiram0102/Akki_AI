@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><title>Workshop registration · Practice</title>
+<style>body{font:24px system-ui;margin:7% auto;width:640px;color:#153047;background:#eff6fa}form{padding:36px;background:white;border-radius:20px}input,button,select{display:block;padding:14px;width:100%;box-sizing:border-box;font:inherit;margin:10px 0 28px;border:1px solid #acd;border-radius:10px}button{background:#135779;color:white}output{color:#086652}</style>
+<small>AKKI / LOCAL PRACTICE • No data sent</small><h1>Workshop registration</h1>
+<form><label>Attendee name<input required></label><label>Workshop<select><option>Design</option><option>Robotics</option><option>Music</option></select></label><button>Register</button></form>
+<output></output>
+<script>document.querySelector('form').onsubmit=e=>{e.preventDefault();let f=e.target;document.querySelector('output').textContent='Confirmed '+f.elements[0].value+' for '+f.elements[1].value+' · Seat 17';f.remove()}</script>

@@ -1,0 +1,125 @@
+{
+  "discovery": {
+    "arxiv_attention": {
+      "delimiters": [
+        "<",
+        ">"
+      ],
+      "terminators": [
+        ".",
+        ";",
+        "?"
+      ],
+      "sentences": 30,
+      "textChars": 5085,
+      "meanSentenceWords": 16.6,
+      "links": 17,
+      "sameHostLinks": 17
+    },
+    "stanford_consciousness": {
+      "delimiters": [
+        "<",
+        ">"
+      ],
+      "terminators": [
+        "."
+      ],
+      "sentences": 712,
+      "textChars": 157041,
+      "meanSentenceWords": 19.78,
+      "links": 19,
+      "sameHostLinks": 19
+    },
+    "wikipedia_photosynthesis": {
+      "delimiters": [
+        "<",
+        ">"
+      ],
+      "terminators": [
+        "."
+      ],
+      "sentences": 511,
+      "textChars": 129592,
+      "meanSentenceWords": 16.42,
+      "links": 50,
+      "sameHostLinks": 50
+    }
+  },
+  "extraction": {
+    "arxiv_attention": {
+      "concepts": 10,
+      "relations": 6
+    },
+    "stanford_consciousness": {
+      "concepts": 98,
+      "relations": 53
+    },
+    "wikipedia_photosynthesis": {
+      "concepts": 142,
+      "relations": 98
+    }
+  },
+  "relationQuality": {
+    "cases": 22,
+    "truePositives": 15,
+    "falsePositives": 0,
+    "falseNegatives": 1,
+    "precision": 1.0,
+    "recall": 0.9375,
+    "f1": 0.9677,
+    "disagreements": [
+      {
+        "sentence": "Enzymes catalyse reactions.",
+        "expected": [
+          [
+            "enzyme",
+            "reaction"
+          ]
+        ],
+        "got": []
+      }
+    ]
+  },
+  "realTextQuality": {
+    "cases": 45,
+    "truePositives": 4,
+    "falsePositives": 2,
+    "falseNegatives": 0,
+    "precision": 0.6667,
+    "recall": 1.0,
+    "f1": 0.8,
+    "disagreements": [
+      {
+        "page": "arxiv_attention",
+        "index": 2,
+        "sentence": "Full-text links: Access Paper: View a PDF of the paper titled Attention Is All You Need, by Ashish Vaswani and 7 other authors View PDF HTML (",
+        "expected": [],
+        "got": [
+          [
+            "access paper",
+            "pdf"
+          ]
+        ]
+      },
+      {
+        "page": "stanford_consciousness",
+        "index": 81,
+        "sentence": ") One's perception of the Merlot one is drinking or of the fabric one is examining counts as a conscious mental state in this sense because it involves various sensory qualia, e.",
+        "expected": [],
+        "got": [
+          [
+            "perception",
+            "fabric"
+          ]
+        ]
+      }
+    ]
+  },
+  "pipelineQuality": {
+    "expectedChecked": 4,
+    "expectedMissing": [],
+    "forbiddenChecked": 4,
+    "forbiddenPresent": [],
+    "passed": true
+  }
+}

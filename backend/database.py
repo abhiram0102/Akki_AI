@@ -51,6 +51,25 @@ async def init_db():
     from backend.models import (  # noqa: F401
         User, Session, Message, Document, Chunk, Memory,
         ToolRun, Finding, VoiceInteraction, WorkspaceRecord,
+        BrainVisitedPage, BrainFrontier, BrainDeadLetter, BrainStats
     )
     async with engine.begin() as conn:
+        # Multiple API workers may initialize the schema concurrently.
+        if conn.dialect.name == "postgresql":
+            await conn.exec_driver_sql("SELECT pg_advisory_xact_lock(82470523)")
         await conn.run_sync(Base.metadata.create_all)
+        if conn.dialect.name == "postgresql":
+            # Older AKKI databases used last_accessed and omitted metadata.
+            columns = set((await conn.exec_driver_sql(
+                "SELECT column_name FROM information_schema.columns "
+                "WHERE table_schema=current_schema() AND table_name='memories'"
+            )).scalars())
+            if "metadata" not in columns:
+                await conn.exec_driver_sql(
+                    "ALTER TABLE memories ADD COLUMN metadata JSONB NOT NULL DEFAULT '{}'::jsonb")
+            if "last_accessed_at" not in columns:
+                await conn.exec_driver_sql(
+                    "ALTER TABLE memories ADD COLUMN last_accessed_at TIMESTAMPTZ DEFAULT now()")
+                if "last_accessed" in columns:
+                    await conn.exec_driver_sql(
+                        "UPDATE memories SET last_accessed_at=COALESCE(last_accessed, created_at, now())")

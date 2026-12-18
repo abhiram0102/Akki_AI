@@ -1,8 +1,8 @@
 # AKKI AI
 
-AKKI AI is an assistant for working with documents, asking follow-up questions in a streaming chat, and turning findings into reports. This repository contains a React client, a TypeScript application server, and a Python API. The [performance study](perf/README.md) isolates two authenticated Python routes so you can test the API without paying for model calls.
+AKKI AI is a workspace for asking questions about documents, exploring connections between concepts, and reviewing AI-assisted code changes. A React client talks to FastAPI. PostgreSQL stores documents, users and workflows. Neo4j powers a separate knowledge graph. Studio adds a project editor with reviewable agent actions.
 
-[Explore the code](#follow-a-request) · [Read the experiment](perf/README.md) · [Inspect the raw results](perf/mixed-60-165.txt) · [Run it locally](#run-the-benchmark)
+[Architecture](#follow-a-request) · [Agent permissions](docs/agent-access.md) · [Run the application](#run-the-application) · [Performance study](perf/README.md) · [Raw results](perf/mixed-60-165.txt)
 
 ![AKKI measured 157.17 completed requests per second. SHA-256 p95 was 299.5 ms and simulated SSE completion p95 was 589.9 ms.](docs/benchmark.svg)
 
@@ -19,7 +19,7 @@ I combined identity and revocation checks into one query, released the database 
 | [Preallocated load generator](perf/mixed-60.txt) | 150 | 142.90 | 460 ms | 822 ms | 0 / 0 |
 | [Higher offered load](perf/mixed-60-165.txt) | 165 | **157.17** | **300 ms** | **590 ms** | **0 / 0** |
 
-**Independent replay.** The [standalone Docker run](perf/replay-360.txt) completed 156.88 requests/s with zero failures or drops. Tool p95 was 763 ms and stream p95 was 1.06 s. The [experiment log](perf/README.md) also includes a replay that missed the no-drop target.
+**Standalone replay.** The [standalone Docker run](perf/replay-360.txt) completed 156.88 requests/s with zero failures or drops. Tool p95 was 763 ms and stream p95 was 1.06 s. The [experiment log](perf/README.md) also includes a replay that missed the no-drop target.
 
 **How to read the result.** The last row combines two routes in equal proportions. Each request used a real JWT and PostgreSQL lookup. One route computed SHA-256. The other streamed three synthetic chunks, each delayed by 50 ms. The p95 is the time within which 95% of valid responses finished. The experiment excludes live inference, document retrieval and login. Only the API container had the 2-vCPU and 4-GiB limits. Results vary between runs.
 
@@ -27,30 +27,34 @@ I combined identity and revocation checks into one query, released the database 
 
 ### Ask a document question
 
-Suppose you upload a project report and ask, “Which milestone was delayed?” The TypeScript service splits the report into chunks and stores embeddings with them. It compares the question with stored vectors, ranks the passages by cosine similarity and uses selected passages to generate an answer. If embeddings are unavailable, it attempts keyword search.
+Suppose you upload a report and ask, “Which milestone was delayed?” AKKI splits the report into passages. With Ollama embeddings enabled, it requests vectors in groups of five. The protected query route chooses a budget of four to twelve passages when the caller omits `topK`. Missing embeddings trigger an owner-scoped text search.
+
+Only cosine matches above 0.85 can skip relevance grading. The service classifies the evidence as correct, ambiguous or incorrect. If Tavily is configured, weak evidence can send a rewritten query to web search.
 
 ```mermaid
 flowchart LR
-    A[React chat] --> B[Express routes]
-    B --> C{Request}
-    C -->|Upload| D[Split and embed]
-    D --> E[(PostgreSQL)]
-    C -->|Question| F[Rank passages]
-    E --> F
-    F --> G[Generate answer]
-    G --> A
+    UI[React workspace] --> API[FastAPI authentication]
+    API --> R[Document query]
+    R --> P[(PostgreSQL)]
+    P --> G[Grade evidence]
+    G -->|Strong evidence| M[Generate and check answer]
+    G -->|Weak evidence| W[Optional web search]
+    W --> M
+    M --> UI
+    API --> B[Brain questions]
+    B --> N[(Neo4j)]
+    API --> A[Workflow graph]
+    A -->|Owner-scoped lookup| P
 ```
 
-| Start here | What to look for |
+| Explore the implementation | What to look for |
 |---|---|
-| [Chat interface](client/src/components/chat/chat-interface.tsx) | How a user submits a message and sees the reply |
-| [Server routes](server/routes.ts) | Streaming, upload and document query endpoints |
-| [Retrieval service](server/services/rag.ts) | Chunking, similarity ranking, source selection and fallback |
-| [Storage](server/storage.ts) · [Schema](shared/schema.ts) | How sessions, documents and chunks are represented |
-| [Python API](backend/main.py) | The separate FastAPI implementation |
-| [Performance code](perf/backend/main.py) | The optimized benchmark routes extracted from a newer development checkout |
-
-The TypeScript retrieval path scores candidate vectors in application memory. Its query cost grows with the number of stored chunks. The current implementation reads a shared candidate set, so use synthetic or single-user data until document isolation has been verified.
+| [Client](client/src/App.jsx) · [Chat](client/src/components/chat/chat-interface.jsx) | Navigation, chat and interactive views |
+| [FastAPI](backend/main.py) · [Authentication](backend/auth.py) | JWT verification, session ownership, streaming and tool access |
+| [Retrieval](backend/services/rag_service.py) · [Router](backend/services/rag_router.py) | Embedding batches, grading, query rewriting and provider failover |
+| [Graph reasoning](backend/services/brain_reasoning.py) · [Provenance](backend/services/brain_provenance.py) | How relationships are inferred and traced to sources |
+| [Workflows](backend/services/workflow_service.py) · [Agent graph](backend/services/langgraph_agent_service.py) | Saved steps, bounded tool calls and owner checks |
+| [Studio](studio/AGENT_RUNTIME.md) · [Access matrix](docs/agent-access.md) | Drafts, specialist permissions, approvals and execution limits |
 
 ### Watch an authenticated stream
 
@@ -85,8 +89,35 @@ docker compose down -v
 
 The benchmark uses a focused copy of the measured routes. The main application has separate dependencies and startup behavior. See the [benchmark guide](perf/README.md) for pass criteria, reproduction details and limitations.
 
-## Working on the full application
+## Run the application
 
-The TypeScript development server uses [Neon over WebSockets](server/db.ts). Use an empty development database. Copy [.env.example](.env.example) to a local `.env`, set `DATABASE_URL` and a unique random `JWT_SECRET`, then configure the [model provider](server/services/ai.ts). Keep credentials out of Git.
+Use Docker Compose v2. Copy [.env.example](.env.example) to `.env` locally. Set `JWT_SECRET`, `DB_PASSWORD` and `NEO4J_PASSWORD` to **three different random values**. Generate each with `python -c "import secrets; print(secrets.token_hex(32))"`. Keep them out of Git.
 
-With Node.js 22 and pnpm installed, run `pnpm install` from the root. Review [the schema](shared/schema.ts) before using `pnpm db:push` on your development database. Start the server and Vite client with `pnpm dev`. These steps are separate from the isolated performance test.
+```sh
+docker compose config -q
+docker compose up -d --build db neo4j backend frontend
+docker compose ps
+```
+
+Open [localhost](http://localhost) and check [API health](http://localhost:5000/api/health). Use `docker compose down` to stop the application while retaining its named data volumes. The initialization script enables pgvector on fresh PostgreSQL volumes. Existing databases may require migrations.
+
+- **Model access.** Configure a Gemini key for default chat. The RAG router defaults to Gemini. Setting `RAG_PROVIDERS=bedrock,gemini,ollama` allows document excerpts to go to all three providers in order. Bedrock needs a model ID, region and AWS credentials in the runtime. Ollama needs a reachable host and installed models.
+- **Optional services.** The graph crawler fetches external material. Start it separately with `docker compose up -d --build brain-crawler`. Read the [tool access guide](docs/agent-access.md) before starting the browser or execution workers.
+- **Scope.** Keep this development configuration private. Use trusted projects and disposable data.
+
+### Build and test the source
+
+Use Node.js 22 and Python 3.12 in a virtual environment. The Studio build produces assets consumed by the main client. Build before running the backend tests so the static-route check can load the UI.
+
+```sh
+npm ci
+npm --prefix studio ci
+npm --prefix studio run build
+npm --prefix studio test
+npm run check
+python -m pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+python -m spacy download en_core_web_sm
+python -m pytest -q backend/tests
+```
+
+The [isolated k6 study](perf/README.md) runs independently of the application with its own Compose project and synthetic identities.

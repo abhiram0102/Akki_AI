@@ -188,3 +188,122 @@ class WorkspaceRecord(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     user: Mapped["User | None"] = relationship("User", back_populates="workspace_records")
+
+
+class BrainVisitedPage(Base):
+    """A page the brain crawler has already fetched — crawl state, not
+    knowledge; the extracted knowledge itself lives in Neo4j."""
+    __tablename__ = "brain_visited_pages"
+
+    url: Mapped[str] = mapped_column(Text, primary_key=True)
+    concept: Mapped[str] = mapped_column(Text, nullable=False)
+    source_type: Mapped[str] = mapped_column(Text, nullable=False)
+    sentences_learned: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    visited_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class BrainFrontier(Base):
+    """URLs discovered but not yet crawled."""
+    __tablename__ = "brain_frontier"
+
+    url: Mapped[str] = mapped_column(Text, primary_key=True)
+    concept: Mapped[str] = mapped_column(Text, nullable=False)
+    source_type: Mapped[str] = mapped_column(Text, nullable=False)
+    discovered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class BrainDeadLetter(Base):
+    """A URL that failed 3 fetch attempts — stops being retried automatically."""
+    __tablename__ = "brain_dead_letters"
+
+    url: Mapped[str] = mapped_column(Text, primary_key=True)
+    source_type: Mapped[str] = mapped_column(Text, nullable=False)
+    error: Mapped[str] = mapped_column(Text, nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    last_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class BrainStats(Base):
+    """Single-row crawl-progress counter, avoids full-table scans on every status query."""
+    __tablename__ = "brain_stats"
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=lambda: "singleton")
+    total_pages: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    total_sentences: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class RevokedToken(Base):
+    __tablename__ = "revoked_tokens"
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+
+
+class Record:
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=gen_uuid)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class OwnedRecord(Record):
+    user_id: Mapped[str] = mapped_column(UUID(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+
+
+class Workflow(OwnedRecord, Base):
+    __tablename__ = "workflows"
+    name: Mapped[str] = mapped_column(Text)
+    description: Mapped[str | None] = mapped_column(Text)
+    is_active: Mapped[bool] = mapped_column(default=True)
+
+
+class WorkflowStep(Record, Base):
+    __tablename__ = "workflow_steps"
+    workflow_id: Mapped[str] = mapped_column(UUID(as_uuid=False), ForeignKey("workflows.id", ondelete="CASCADE"), index=True)
+    step_order: Mapped[int]
+    agent_type: Mapped[str]
+    prompt_template: Mapped[str] = mapped_column(Text)
+    config: Mapped[dict] = mapped_column(JSONB, default=dict)
+
+
+class ReportSectionTemplate(OwnedRecord, Base):
+    __tablename__ = "report_section_templates"
+    name: Mapped[str]
+    description: Mapped[str | None]
+    section_type: Mapped[str]
+    content_template: Mapped[str] = mapped_column(Text)
+    is_public: Mapped[bool] = mapped_column(default=False)
+
+
+class ReportConfiguration(OwnedRecord, Base):
+    __tablename__ = "report_configurations"
+    name: Mapped[str]
+    description: Mapped[str | None]
+    sections: Mapped[list] = mapped_column(JSONB, default=list)
+    is_default: Mapped[bool] = mapped_column(default=False)
+
+
+class MarketplaceItem(Record, Base):
+    __tablename__ = "marketplace_items"
+    user_id: Mapped[str | None] = mapped_column(UUID(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str]
+    description: Mapped[str | None]
+    category: Mapped[str]
+    subcategory: Mapped[str | None]
+    version: Mapped[str]
+    author: Mapped[str | None]
+    repository_url: Mapped[str | None]
+    documentation_url: Mapped[str | None]
+    install_command: Mapped[str | None]
+    config_schema: Mapped[dict] = mapped_column(JSONB, default=dict)
+    is_public: Mapped[bool] = mapped_column(default=False)
+    is_verified: Mapped[bool] = mapped_column(default=False)
+    download_count: Mapped[int] = mapped_column(default=0)
+    rating: Mapped[float] = mapped_column(default=0.0)
+
+
+class UserMarketplaceItem(OwnedRecord, Base):
+    __tablename__ = "user_marketplace_items"
+    marketplace_item_id: Mapped[str] = mapped_column(UUID(as_uuid=False), ForeignKey("marketplace_items.id", ondelete="CASCADE"), index=True)
+    config: Mapped[dict] = mapped_column(JSONB, default=dict)
+    is_enabled: Mapped[bool] = mapped_column(default=True)
+    installed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

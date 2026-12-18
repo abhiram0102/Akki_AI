@@ -1,0 +1,73 @@
+.agentLab{color-scheme:dark;position:fixed;inset:0;margin:auto;background:#111b27;color:#e6eff3;padding:0;width:min(830px,96vw);height:min(820px,94dvh);max-width:96vw;max-height:94dvh;border:1px solid #425569;border-radius:18px;font:14px/1.55 "Segoe UI",sans-serif;box-shadow:0 36px 110px #0009;overflow:hidden}
+.agentLab[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr)}
+.agentLab::backdrop{background:#040a13c9;backdrop-filter:blur(5px)}
+.aTop,.aTabs,.aHero,.aRow{display:flex;align-items:center;gap:12px}
+.aTop,.aTabs{padding:12px 22px;border-bottom:1px solid #293a49;background:#101824}
+.aTop b{font-size:16px;white-space:nowrap}
+.aTop span{margin-right:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aTop>svg,.agentLab .aTop small{color:#75e3d2}
+.agentLab button,#root .agentOpen{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 13px;background:#1d3041;border:1px solid #395166;border-radius:9px;color:#dbe9f7;font:600 13px "Segoe UI";height:auto;cursor:pointer}
+.agentLab button:hover,#root .agentOpen:hover{background:#324758}
+.agentLab button:disabled{opacity:.45;cursor:default}
+.agentLab button svg,#root .agentOpen svg{width:16px;height:16px}
+.aTabs{gap:4px;padding-block:8px;overflow:auto}
+.aTabs button{background:none;border:0;color:#a1b5c9}
+.aTabs button[aria-pressed=true],#root .agentOpen{color:#b6f8eb;background:#193c40;border-color:#33706b}
+.aScroll{padding:clamp(16px,4vw,34px);overflow:auto;overflow-wrap:anywhere;overscroll-behavior:contain}
+.aHero{position:relative;overflow:hidden;padding:20px;margin-bottom:24px;background:radial-gradient(circle at 5% 80%,#215553,#112a37 58%,#152332);border-radius:14px;border:1px solid #315056;flex-wrap:wrap}
+.aHero>div:nth-child(2){flex:1;min-width:150px}
+.aHero span,.agentLab p,.aTop span{color:#a7bdcb}
+.aHero h2,.agentLab h2{font-size:26px;letter-spacing:-.8px;margin:0}
+.aHero .aOrbit{background:repeating-radial-gradient(circle,transparent 0 8px,#77f6d735 9px 10px);width:78px;height:78px;display:grid;place-items:center;border-radius:50%}
+.aOrbit svg{width:52px;height:52px;color:#7af3dc;stroke-width:1.3}
+.agentLab small{color:#93b7c4;font:11px/1.5 Consolas,monospace;letter-spacing:.4px}
+.agentLab textarea,.agentLab input:not([type=checkbox]){display:block;width:100%;min-width:0;height:auto;max-width:none;box-sizing:border-box;padding:12px;border:1px solid #3c4c60;color:#eef6ff;background:#0c1520;border-radius:10px;margin:7px 0 14px;resize:vertical;font:14px/1.5 inherit}
+.agentLab textarea:focus,.agentLab input:focus{outline:2px solid #65e5ca}
+.agentLab input{accent-color:#6ce8d1}
+.agentLab .aGo{background:#72ebd1;color:#102e30;border-color:#72ebd1}
+.agentLab .aGo:hover{background:#aefae7}
+.aRow{justify-content:space-between;flex-wrap:wrap;margin:12px 0}
+.aRow input{flex:1}
+.aGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:10px;margin:20px 0}
+.aGrid>*{display:block;background:#172636;border:1px solid #293e50;border-radius:10px;padding:14px}
+.aGrid small,.agentLab .aHistory small{display:block}
+.aGrid p{margin:6px 0 0}
+.agentLab details{border-top:1px solid #314151;padding:12px 0}
+.agentLab summary{cursor:pointer;color:#bbd4e7}
+.agentLab pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:38vh;overflow:auto;font:13px/1.6 Consolas,monospace;color:#d6ebee;background:transparent;padding:0}
+.agentLab li{padding:4px 0}
+.agentLab li::marker{color:#65e5ca}
+.aReport,.aReview{border-left:3px solid #6de7cf;background:#102d34;padding:16px}
+.aReview{border-color:#eeba75;background:#30281f}
+.agentLab [role=alert]{color:#ffc19d}
+.agentLab .aHistory{display:block;text-align:left;width:100%;white-space:normal;margin-bottom:10px}
+@media(max-width:540px){.aTop,.aTabs{padding-inline:9px}.aHero .aOrbit,.aTop span{display:none}.aTop small{margin-left:auto}.aTabs button{padding:7px;font-size:12px}.aTabs button svg{display:none}}
+.aBudget{display:flex;gap:5px;margin:6px 0 20px}
+.aBudget i{height:5px;background:#2a3c4d;flex:1;border-radius:4px}
+.aBudget i.used{background:#69e8cb}
+.agentLab .aEvent{border:0;border-left:1px solid #436271;padding:7px 0 9px 18px;margin-left:6px;position:relative}
+.aEvent:before{content:'';position:absolute;left:-5px;top:14px;width:9px;height:9px;border-radius:50%;background:#70e6ca;box-shadow:0 0 0 4px #152731}
+.agentLab textarea,.agentLab input{font:14px/1.55 "Segoe UI",system-ui}
+#root .projectBar.unified{background:linear-gradient(110deg,#122637,#101929 58%);margin:0 -14px;padding:12px 16px;border-bottom:1px solid #2c4256;gap:7px}
+#root .wordmark svg{width:29px;height:29px;stroke-width:1.6}
+#root .wordmark{letter-spacing:-.6px;font-size:18px}
+#root .fileBar{padding:10px 0 0;row-gap:5px}
+#root .fileBar button:hover{background:#1d3546;border-color:#385467}
+#root .projectBar.unified small[role=status]{font-size:11px;border-left:1px solid #34515f;padding:0 8px}
+@media(max-width:900px){#root .projectBar.unified{margin:0 -7px;padding:10px 8px}#root .projectBar.unified>input{flex:1}#root .projectBar.unified .agentOpen{margin-left:auto}}
+@media(max-width:540px){#root .projectBar.unified .agentOpen{order:-1;margin-left:0}#root .projectBar.unified .modeSwitch{flex:1}#root .projectBar.unified .modeSwitch button{flex:1}}
+#root .chatDock[data-panel="build"]{width:min(470px,calc(100vw - 20px))}
+#root .chatDock .agentLab{position:relative;display:flex;flex-direction:column;inset:auto;width:100%;height:auto;flex:1;min-height:0;margin:0;max-height:none;border:0;border-radius:0;box-shadow:none;white-space:normal;text-align:left}
+#root .chatDock .aTop{display:none}
+#root .chatDock .aTabs{padding:8px;gap:4px;flex-wrap:wrap}
+#root .chatDock .aTabs button{padding:6px;font-size:12px}
+#root .chatDock .aScroll{flex:1;overflow:auto;padding:14px}
+#root .chatDock .aHero{flex-wrap:wrap;margin-bottom:14px;padding:12px;overflow-wrap:anywhere}
+#root .chatDock .aHero h2{font-size:19px}
+#root .chatDock .aGrid{grid-template-columns:1fr}
+#root .chatDock .agentLab textarea{width:100%;box-sizing:border-box}
+#root .chatDock .agentLab .aRow{flex-wrap:wrap}
+#root .agentLab .aAuto{display:flex;gap:10px;align-items:center;background:#12313a;border:1px solid #28736c;border-radius:10px;padding:12px;color:#aff5e8}
+#root .agentLab .aAuto input{width:17px;height:17px;accent-color:#5de6cc;flex-shrink:0}
+#root .agentLab a{color:#79e7d6}
+#root .agentLab summary{overflow-wrap:anywhere}

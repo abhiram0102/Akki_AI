@@ -1,0 +1,34 @@
+# Local dev override (auto-merged by docker compose).
+# Added for the brain learn-on-demand feature build so backend code edits are
+# live in the container (no image rebuild per change) and pytest can run
+# in-container against the mounted source. Does not alter the committed
+# docker-compose.yml. Safe to delete for a pure production run.
+services:
+  backend:
+    volumes:
+      - ./backend:/app/backend
+  brain-crawler:
+    volumes:
+      - ./backend:/app/backend
+  interactive-browser:
+    build: ./browser-runtime
+    restart: unless-stopped
+    init: true
+    shm_size: 512mb
+    mem_limit: 1500m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [akki-net]
+  python-studio:
+    build: ./python-studio
+    read_only: true
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [SETUID, SETGID, DAC_OVERRIDE, KILL]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    mem_limit: 768m
+    cpus: 1.5
+    pids_limit: 64
+    networks: [akki-net]

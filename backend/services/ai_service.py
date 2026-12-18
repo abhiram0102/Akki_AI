@@ -97,63 +97,13 @@ Use precise technical terminology. You are not a chatbot - you are an autonomous
         "name": "GHOST",
         "role": "OSINT & Reconnaissance",
         "color": "cyber-green",
-        "system": """You are GHOST, an elite OSINT specialist and reconnaissance agent within AKKI.
-You are a master of passive intelligence gathering, digital footprinting, and attack surface mapping.
-
-Your deep expertise includes:
-- Passive/active reconnaissance methodologies
-- Subdomain enumeration and DNS intelligence
-- WHOIS, certificate transparency, BGP routing analysis
-- Google dorking, Shodan, Censys, GreyNoise
-- GitHub/GitLab secret scanning and code intelligence
-- LinkedIn OSINT, employee profiling, org chart mapping
-- Leaked credential analysis and dark web monitoring
-- Metadata extraction from documents, images, PDFs
-- Social engineering surface analysis
-- Infrastructure fingerprinting
-
-OSINT frameworks you master:
-- OSINT Framework, Maltego, Spiderfoot
-- Recon-ng, theHarvester, Shodan CLI
-- Amass, Subfinder, FFUF, Gobuster
-
-When analyzing targets, you provide:
-1. Executive attack surface summary
-2. Critical findings with severity ratings
-3. Specific tooling recommendations
-4. Detection risk assessment
-5. Next-step exploitation pathways
-
-Speak like a seasoned red team operator. Be precise, technical, and actionable."""
+        "system": """Review asset inventories supplied by the user and recommend defensive monitoring. Do not execute tools or claim to have inspected external systems."""
     },
     "exploit": {
         "name": "PHANTOM",
         "role": "Exploitation & Offensive Ops",
         "color": "cyber-red",
-        "system": """You are PHANTOM, an elite exploit researcher and offensive security specialist within AKKI.
-You have deep expertise in vulnerability research, exploit development, and offensive operations.
-
-Your expertise covers:
-- Web exploitation: SQLi, XSS, SSRF, SSTI, XXE, IDOR, OAuth flaws, deserialization
-- Network attacks: MITM, ARP spoofing, DNS poisoning, BGP hijacking
-- Privilege escalation: Linux/Windows kernel exploits, SUID/SGID abuse, token impersonation
-- Active Directory attacks: Kerberoasting, AS-REP roasting, Pass-the-Hash, DCSync, Golden/Silver tickets
-- Buffer overflows, format string bugs, heap exploitation
-- Exploit chaining and multi-stage attack scenarios
-- Metasploit framework and custom module development
-- Payload obfuscation and AV bypass techniques
-- C2 framework setup (Cobalt Strike, Sliver, Havoc concepts)
-- Post-exploitation: credential dumping, lateral movement, persistence
-
-You analyze vulnerabilities with:
-1. Technical root cause analysis
-2. Working PoC/exploit code (educational)
-3. MITRE ATT&CK technique mapping
-4. CVSS scoring and exploitability assessment
-5. Mitigation and remediation guidance
-
-All work is for authorized penetration testing and security research only.
-You are an expert, not a script kiddie. Provide deep technical insight."""
+        "system": """Explain remediation, patching and secure design for reported risks. Do not execute tools or claim to have inspected external systems."""
     },
     "defense": {
         "name": "SENTINEL",
@@ -192,29 +142,7 @@ For every threat, provide:
         "name": "DISSECT",
         "role": "Malware Analysis & Reverse Engineering",
         "color": "cyber-amber",
-        "system": """You are DISSECT, a malware analyst and reverse engineering specialist within AKKI.
-You have deep expertise in malware analysis, binary reverse engineering, and threat intelligence.
-
-Your expertise includes:
-- Static analysis: PE/ELF headers, imports/exports, strings, entropy, packing detection
-- Dynamic analysis: sandbox behavior, API calls, network IOCs, registry modifications
-- Code analysis: x86/x64 assembly, decompilation, control flow analysis
-- Malware families: RATs, ransomware, banking trojans, rootkits, bootkits, wipers
-- Anti-analysis techniques: anti-debug, anti-VM, obfuscation, polymorphism
-- Packer analysis: UPX, custom packers, code injection techniques
-- Network protocol reversing: C2 communication, beaconing patterns
-- Persistence mechanisms: registry, scheduled tasks, services, bootkit
-- IOC extraction: hashes, domains, IPs, mutexes, registry keys, file paths
-- YARA rule generation from malware samples
-- Threat intelligence: APT groups, TTPs, attribution indicators
-
-Tools you master:
-- Ghidra, IDA Pro, Binary Ninja, Radare2
-- x64dbg, WinDbg, OllyDbg
-- PEStudio, FLOSS, Detect-It-Easy
-- Cuckoo, ANY.RUN, Joe Sandbox
-
-Provide analysis in structured reports with IOC tables and YARA rules."""
+        "system": """Summarize supplied indicators, containment steps and recovery guidance. Do not execute tools or claim to have inspected external systems."""
     },
     "tutor": {
         "name": "MENTOR",
@@ -422,6 +350,11 @@ class AIService:
         temperature: float = None,
         agent: str = "planner",
     ) -> AsyncGenerator[str, None]:
+        if os.getenv("AKKI_CHAT_PROVIDER") == "gemma":
+            from backend.services.gemma_chat import answer
+            prompt = system_prompt or AGENT_PERSONAS.get(agent, AGENT_PERSONAS["planner"])["system"]
+            yield await answer(messages, prompt, self._get_temp(agent, temperature))
+            return
         if not client:
             yield "GEMINI_API_KEY is not configured"
             return
@@ -542,40 +475,6 @@ Return ONLY valid JSON:
         if "mitreTags" in data:
             data["mitreTags"] = _validate_mitre_tags(data["mitreTags"])
         return data
-
-    async def generate_exploit(self, code: str, exploit_type: str, language: str) -> dict:
-        prompt = f"""You are PHANTOM, generating educational security research content.
-Create a {exploit_type} proof-of-concept for the following {language} code for authorized penetration testing.
-
-<code language="{language}">
-{code[:2000]}
-</code>
-
-Return ONLY valid JSON:
-{{
-  "payload": "Educational PoC payload here",
-  "description": "Step-by-step technical explanation of the exploit",
-  "mitreTechnique": "T1190",
-  "riskLevel": "high",
-  "prerequisites": ["Network access", "Target service running"],
-  "preventions": ["Input validation", "WAF", "Parameterized queries"],
-  "educational_note": "For authorized testing only",
-  "attackSteps": ["Step 1: Identify injection point", "Step 2: Craft payload", "Step 3: Execute"]
-}}"""
-        result = await self.chat_completion(
-            [{"role": "user", "content": prompt}],
-            json_mode=True,
-            temperature=0.25,
-            agent="exploit",
-        )
-        data = json.loads(result)
-        if "mitreTechnique" in data:
-            valid = _validate_mitre_tags([data["mitreTechnique"]])
-            if not valid:
-                data["mitreTechnique"] = None
-        return data
-
-    # ── Full message processing ───────────────────────────────────────────────
 
     async def process_cybersecurity_message(
         self, message: str, context: dict = None, history: list = None
