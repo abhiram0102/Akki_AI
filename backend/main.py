@@ -151,8 +151,6 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="AKKI AI Cybersecurity Platform", lifespan=lifespan)
 
-from backend.services.request_trace import install_request_trace
-install_request_trace(app, root=os.path.dirname(os.path.abspath(__file__)))
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 # Compress all responses ≥ 1 KB — reduces payload by ~70% for JSON
@@ -726,10 +724,6 @@ from backend.services.gemma_turns import install_gemma_turns
 install_gemma_turns(app, get_db, get_current_user, require_session_owner)
 from backend.services.gemma_host import install_gemma_host
 install_gemma_host(app, get_current_user)
-from backend.services.studio import install_studio
-install_studio(app, get_db, get_current_user)
-from backend.services.python_studio import install_python
-install_python(app, get_current_user)
 
 
 @app.get("/api/protected/sessions/{session_id}/messages")
@@ -3481,7 +3475,7 @@ from fastapi.responses import FileResponse
 
 public_dir = Path(__file__).resolve().parents[1] / "dist" / "public"
 if (public_dir / "index.html").is_file():
-    for category in ("assets", "models", "studio", "browser"):
+    for category in ("assets", "models", "browser"):
         if (public_dir / category).is_dir():
             app.mount(f"/{category}", StaticFiles(directory=public_dir / category, html=True))
 

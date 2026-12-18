@@ -30,37 +30,6 @@ PATCH = "b2dd77074e43739db780a5125fcebf3a0dd14347745efce8c3ae429b240008e2"
 API = "/api/protected/gemma/host"
 
 
-class StudioPrompt(BaseModel):
-    goal: str = Field(min_length=1, max_length=24000)
-
-
-async def studio_model(current, body=None):
-    path = key(current)
-    if not path.exists():
-        raise HTTPException(403, "Pair your GPU server in AKKI first.")
-    token = credential(path)
-    headers = {
-        "Authorization": "token " + token,
-        "X-Studio-Key": hmac.new(token.encode(), b"akki-studio-qwen-v1", hashlib.sha256).hexdigest(),
-    }
-    base = proxy_url(8793)
-    try:
-        async with httpx.AsyncClient(base_url=base, headers=headers, timeout=230, trust_env=False) as client:
-            if body is None:
-                result = await client.get("status", timeout=10)
-            else:
-                result = await client.post("ask", json={"goal": body.goal})
-                if result.status_code == 503 and result.content.strip() == b"{}":
-                    return {"ready": False}
-            result.raise_for_status()
-            data = result.json()
-            if data.get("model") == "Qwen4-35B-A3B-Fable-5-Q8_0":
-                return data
-    except (httpx.HTTPError, ValueError):
-        pass
-    raise HTTPException(502, "Qwen request failed. Check the GPU server and prompt size.")
-
-
 class Command(BaseModel):
     client: UUID
     op: Literal["chat", "run", "open", "click", "back", "up", "down", "stop", "poll"]
@@ -155,14 +124,6 @@ def install_gemma_host(app, user):
             f.write(cipher().encrypt(token))
         os.replace(f.name, key(current))
         return {"model": health["model"], "patch": health["patch"]}
-
-    @app.get("/api/protected/studio-model")
-    async def model_status(current=Depends(user)):
-        return await studio_model(current)
-
-    @app.post("/api/protected/studio-model")
-    async def model_chat(body: StudioPrompt, current=Depends(user)):
-        return await studio_model(current, body)
 
     @app.get(API + "/status")
     async def status(current=Depends(user)):

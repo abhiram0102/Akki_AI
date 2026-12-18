@@ -1,6 +1,6 @@
 # AKKI AI
 
-AKKI AI is a workspace for asking questions about documents, exploring connections between concepts, and reviewing AI-assisted code changes. A React client talks to FastAPI. PostgreSQL stores documents, users and workflows. Neo4j powers a separate knowledge graph. Studio adds a project editor with reviewable agent actions.
+AKKI AI is a workspace for asking questions about documents, exploring connections between concepts, and running multi-step workflows. A React client talks to FastAPI. PostgreSQL stores documents, users and workflows. Neo4j powers a separate knowledge graph.
 
 [Architecture](#follow-a-request) · [Agent permissions](docs/agent-access.md) · [Run the application](#run-the-application) · [Performance study](perf/README.md) · [Raw results](perf/mixed-60-165.txt)
 
@@ -54,7 +54,6 @@ flowchart LR
 | [Retrieval](backend/services/rag_service.py) · [Router](backend/services/rag_router.py) | Embedding batches, grading, query rewriting and provider failover |
 | [Graph reasoning](backend/services/brain_reasoning.py) · [Provenance](backend/services/brain_provenance.py) | How relationships are inferred and traced to sources |
 | [Workflows](backend/services/workflow_service.py) · [Agent graph](backend/services/langgraph_agent_service.py) | Saved steps, bounded tool calls and owner checks |
-| [Studio](studio/AGENT_RUNTIME.md) · [Access matrix](docs/agent-access.md) | Drafts, specialist permissions, approvals and execution limits |
 
 ### Watch an authenticated stream
 
@@ -102,18 +101,15 @@ docker compose ps
 Open [localhost](http://localhost) and check [API health](http://localhost:5000/api/health). Use `docker compose down` to stop the application while retaining its named data volumes. The initialization script enables pgvector on fresh PostgreSQL volumes. Existing databases may require migrations.
 
 - **Model access.** Configure a Gemini key for default chat. The RAG router defaults to Gemini. Setting `RAG_PROVIDERS=bedrock,gemini,ollama` allows document excerpts to go to all three providers in order. Bedrock needs a model ID, region and AWS credentials in the runtime. Ollama needs a reachable host and installed models.
-- **Optional services.** The graph crawler fetches external material. Start it separately with `docker compose up -d --build brain-crawler`. Read the [tool access guide](docs/agent-access.md) before starting the browser or execution workers.
+- **Optional services.** The graph crawler fetches external material. Start it separately with `docker compose up -d --build brain-crawler`. Read the [tool access guide](docs/agent-access.md) before starting the optional browser worker.
 - **Scope.** Keep this development configuration private. Use trusted projects and disposable data.
 
 ### Build and test the source
 
-Use Node.js 22 and Python 3.12 in a virtual environment. The Studio build produces assets consumed by the main client. Build before running the backend tests so the static-route check can load the UI.
+Use Node.js 22 and Python 3.12 in a virtual environment. Build before running the backend tests so the static-route check can load the UI.
 
 ```sh
 npm ci
-npm --prefix studio ci
-npm --prefix studio run build
-npm --prefix studio test
 npm run check
 python -m pip install -r backend/requirements.txt -r backend/requirements-dev.txt
 python -m spacy download en_core_web_sm

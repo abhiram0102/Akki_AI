@@ -19,16 +19,3 @@ function showBrowser() {
 }
 new MutationObserver(showBrowser).observe(document.body,{childList:true,subtree:true})
 showBrowser()
-
-function studioLink(){
-  const slot=document.querySelector('header')
-  if(!slot||slot.querySelector('[data-studio]'))return
-  const a=document.createElement('a')
-  a.href='/studio/index.html'
-  a.dataset.studio='true'
-  a.textContent='Studio'
-  a.style.cssText='font:600 12px system-ui;text-decoration:none;border:1px solid #625992;border-radius:8px;background:#262541;color:#d7caff;padding:7px 10px'
-  slot.prepend(a)
-}
-new MutationObserver(studioLink).observe(document.body,{childList:true,subtree:true})
-studioLink()

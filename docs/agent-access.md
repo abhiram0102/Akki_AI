@@ -1,19 +1,15 @@
 # Agent workflows and tool access
 
-[Back to AKKI](../README.md) · [Python agent graph](../backend/services/langgraph_agent_service.py) · [Studio controller](../studio/agent.mjs) · [Studio guide](../studio/AGENT_RUNTIME.md)
+[Back to AKKI](../README.md) · [Python agent graph](../backend/services/langgraph_agent_service.py)
 
-## Two execution paths
+## What AKKI agents can access
 
-A chat message and a Studio mission have different permissions. The FastAPI workflow passes an authenticated user and a session to a Python graph. Studio keeps a versioned project and a tool profile in the client. The client asks a paired model for a decision, then validates the proposed action.
+Chat and saved workflows use the same Python graph. A model can request a document lookup. The server checks the authenticated identity, current role and remaining call budget.
 
 | Surface | Can do | Limits |
 |---|---|---|
 | Chat and saved workflow steps | Search the signed-in user's documents | Only `knowledge_base` is in the Python graph. The dispatcher checks the role, caller and five-call budget. |
 | Direct API tool | Compute SHA-256 for up to 65,536 characters | Database role must be analyst or admin. The model cannot invoke this endpoint as a graph tool. Other direct tools remain disabled. |
-| Studio inspection | List, read and search code, follow symbols and graph references | Profile permissions apply. Inspection rejects file creation and patches. Inspection alone does not disable execution tools. |
-| Studio changes | Create or patch files, run code or pytest | Manual mode pauses for review. Enabling automatic drafts preauthorizes draft edits and eligible checks. Review before applying drafts. |
-| Studio research | Browse HTTPS pages or query supported research services | Requires review even in automatic mode. External services may receive the query. |
-| Delegated review | Ask an architect, reviewer or tester to inspect a problem | Permissions are a subset of the parent profile. Only an automatic tester can inherit run and pytest. Each specialist gets at most six calls within the parent budget. |
 
 ## Example workflow
 
@@ -33,15 +29,12 @@ flowchart TD
     G -->|No| H[Complete]
 ```
 
-## What to verify before enabling tools
+## Optional browser integration
 
-Studio approval dialogs are client-side controls. They do not establish a server-side approval record. Restrict access to the API and workers. Use trusted projects and disposable data. Do not treat a container as a complete security boundary for untrusted code. A paired Jupyter token can grant access to files and kernels. Pair only with a trusted deployment and revoke the token at the issuing server when finished.
+The paired browser is a separate, user-operated feature. The chat graph cannot invoke it as a tool. Pair only with a trusted Jupyter deployment. A token can grant access to files and kernels. Revoke it at the issuing server when finished. The optional proxy variable must point to an HTTPS prefix ending in `/proxy`.
 
-The paired model, browser worker and external providers require separate services. No provider credentials or private Jupyter host are included. The optional proxy variable is an HTTPS prefix ending in `/proxy`. Without it the pairing API refuses connection.
-
-### Evidence
+## Tests
 
 - [Dispatch tests](../backend/tests/test_agent_access.py) cover forged owner IDs, missing identities, unknown tools, unknown roles, iteration limits and pairing configuration.
 - [API tests](../backend/tests/test_python_ui.py) cover session ownership, streaming, built assets and owner-bound retrieval.
-- [Studio tests](../studio/agent.test.mjs) cover approval, draft verification, browser navigation and delegated permissions.
 - [Benchmark verification](../perf/verify.py) exercises token rejection, revocation, role checks and disabled tools against the isolated fixture.

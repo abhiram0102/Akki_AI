@@ -12,17 +12,12 @@ COPY package.json package-lock.json ./
 RUN npm ci --silent
 
 # Copy all source needed for the Vite build
-COPY studio/package*.json ./studio/
-RUN npm --prefix studio ci --silent
-COPY studio/ ./studio/
-COPY python-studio/tune.py ./python-studio/
-COPY python-studio/example/ ./python-studio/example/
 COPY client/        ./client/
 COPY tailwind.config.js postcss.config.js vite.config.js ./
 
 # Production build — output lands in dist/public per vite.config.js
 ENV NODE_ENV=production
-RUN npm --prefix studio run build && npm run build
+RUN npm run build
 
 # ── Stage 2: Serve with Nginx ─────────────────────────────────────────────────
 FROM nginx:1.25-alpine
